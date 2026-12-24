@@ -332,50 +332,48 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
         </div>
 
         {/* Actions & Sub Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-3">
-  {/* Botão principal: Nova Matrícula */}
-  <button
-    type="button"
-    onClick={() => setModalMatriculaOpen(true)}
-    className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-400"
-  >
-    <UserPlus className="h-4 w-4" />
-    Nova Matrícula
-  </button>
+        <div className="flex flex-col gap-3 items-start sm:items-end">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Botão principal: Nova Matrícula */}
+            <button
+              type="button"
+              onClick={() => setModalMatriculaOpen(true)}
+              className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-400"
+            >
+              <UserPlus className="h-4 w-4" />
+              Nova Matrícula
+            </button>
 
-  {/* Botão: + Professor */}
-  <button
-    type="button"
-    onClick={() => setModalProfessorOpen(true)}
-    className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-amber-500/60 hover:bg-slate-800"
-  >
-    <PlusCircle className="h-4 w-4 text-amber-400" />
-    Professor
-  </button>
+            {/* Botão: + Professor */}
+            <button
+              type="button"
+              onClick={() => setModalProfessorOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-amber-500/60 hover:bg-slate-800"
+            >
+              <PlusCircle className="h-4 w-4 text-amber-400" />
+              Professor
+            </button>
 
-  {/* Botão: + Sala */}
-  <button
-    type="button"
-    onClick={() => setModalSalaOpen(true)}
-    className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-blue-500/60 hover:bg-slate-800"
-  >
-    <PlusCircle className="h-4 w-4 text-blue-400" />
-    Sala
-  </button>
+            {/* Botão: + Sala */}
+            <button
+              type="button"
+              onClick={() => setModalSalaOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-blue-500/60 hover:bg-slate-800"
+            >
+              <PlusCircle className="h-4 w-4 text-blue-400" />
+              Sala
+            </button>
 
-  {/* Botão: + Curso */}
-  <button
-    type="button"
-    onClick={() => setModalCursoOpen(true)}
-    className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-emerald-500/60 hover:bg-slate-800"
-  >
-    <PlusCircle className="h-4 w-4 text-emerald-400" />
-    Curso
-  </button>
-</div>
-            <UserPlus className="w-4 h-4" />
-            <span>Nova Matrícula</span>
-          </button>
+            {/* Botão: + Curso */}
+            <button
+              type="button"
+              onClick={() => setModalCursoOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-emerald-500/60 hover:bg-slate-800"
+            >
+              <PlusCircle className="h-4 w-4 text-emerald-400" />
+              Curso
+            </button>
+          </div>
 
           {/* Sub Navigation Tabs */}
           <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
