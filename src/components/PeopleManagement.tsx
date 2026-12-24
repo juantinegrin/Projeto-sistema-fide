@@ -5,24 +5,19 @@ import {
   Search,
   Filter,
   CheckCircle,
-  AlertCircle,
   Clock,
   Award,
   Phone,
   Mail,
-  Calendar,
-  DollarSign,
   GraduationCap,
   ShieldAlert,
-  ChevronRight,
   Music,
   X,
-  ShieldCheck,
   AlertTriangle,
-  RotateCcw,
   Sparkles,
   BookmarkCheck,
   PlusCircle,
+  DoorClosed,
 } from 'lucide-react';
 import { Student, Teacher, Course, Room, StudentStatus, EnrollmentModality } from '../types/index.ts';
 import { ScheduleSlot, validateScheduleConflict, timeToMinutes } from '../core/businessRules.ts';
@@ -76,6 +71,9 @@ export const PeopleManagement: React.FC<PeopleManagementProps> = ({
   courses,
   schedules = [],
   onEnrollStudent,
+  onAddTeacher,
+  onAddRoom,
+  onAddCourse,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'STUDENTS' | 'TEACHERS' | 'GUARDIANS'>('STUDENTS');
   const [searchTerm, setSearchTerm] = useState('');
@@ -85,28 +83,28 @@ export const PeopleManagement: React.FC<PeopleManagementProps> = ({
   const [selectedStudentForEnroll, setSelectedStudentForEnroll] = useState<Student | null>(null);
 
   // Estados para modais extras
-const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
-const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
-const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
+  const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
 
-// Form Professor
-const [tName, setTName] = useState('');
-const [tEmail, setTEmail] = useState('');
-const [tPhone, setTPhone] = useState('');
-const [tInstruments, setTInstruments] = useState('');
-const [tModel, setTModel] = useState<'HOURLY' | 'PERCENTAGE' | 'FIXED'>('HOURLY');
-const [tRate, setTRate] = useState(60);
+  // Form Professor
+  const [tName, setTName] = useState('');
+  const [tEmail, setTEmail] = useState('');
+  const [tPhone, setTPhone] = useState('');
+  const [tInstruments, setTInstruments] = useState('');
+  const [tModel, setTModel] = useState<'HOURLY' | 'PERCENTAGE' | 'FIXED'>('HOURLY');
+  const [tRate, setTRate] = useState(60);
 
-// Form Sala
-const [rName, setRName] = useState('');
-const [rCapacity, setRCapacity] = useState(1);
-const [rDescription, setRDescription] = useState('');
+  // Form Sala
+  const [rName, setRName] = useState('');
+  const [rCapacity, setRCapacity] = useState(1);
+  const [rDescription, setRDescription] = useState('');
 
-// Form Curso
-const [cName, setCName] = useState('');
-const [cCategory, setCCategory] = useState<'INSTRUMENT' | 'VOCAL' | 'THEORY' | 'PRACTICE'>('INSTRUMENT');
-const [cDuration, setCDuration] = useState(60);
-const [cMonthlyFee, setCMonthlyFee] = useState(350);
+  // Form Curso
+  const [cName, setCName] = useState('');
+  const [cCategory, setCCategory] = useState<'INSTRUMENT' | 'VOCAL' | 'THEORY' | 'PRACTICE'>('INSTRUMENT');
+  const [cDuration, setCDuration] = useState(60);
+  const [cMonthlyFee, setCMonthlyFee] = useState(350);
 
   // Mensagem de feedback interna do modal
   const [modalFeedback, setModalFeedback] = useState<string | null>(null);
@@ -183,7 +181,6 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
 
   const selectedTeacherObj = teachers.find((t) => t.id === enrollTeacherId);
   const selectedRoomObj = rooms.find((r) => r.id === enrollRoomId);
-  const selectedCourseObj = courses.find((c) => c.id === enrollCourseId);
 
   // Preencher dados do responsável com os dados do próprio aluno (caso seja maior de idade)
   const handleCopyStudentToGuardian = () => {
@@ -337,8 +334,11 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
             {/* Botão principal: Nova Matrícula */}
             <button
               type="button"
-              onClick={() => setModalMatriculaOpen(true)}
-              className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-400"
+              onClick={() => {
+                setEnrollMode('NEW_STUDENT');
+                setIsEnrollModalOpen(true);
+              }}
+              className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-amber-400 cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
               Nova Matrícula
@@ -347,8 +347,8 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
             {/* Botão: + Professor */}
             <button
               type="button"
-              onClick={() => setModalProfessorOpen(true)}
-              className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-amber-500/60 hover:bg-slate-800"
+              onClick={() => setIsTeacherModalOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-amber-500/60 hover:bg-slate-800 cursor-pointer"
             >
               <PlusCircle className="h-4 w-4 text-amber-400" />
               Professor
@@ -357,8 +357,8 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
             {/* Botão: + Sala */}
             <button
               type="button"
-              onClick={() => setModalSalaOpen(true)}
-              className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-blue-500/60 hover:bg-slate-800"
+              onClick={() => setIsRoomModalOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-blue-500/60 hover:bg-slate-800 cursor-pointer"
             >
               <PlusCircle className="h-4 w-4 text-blue-400" />
               Sala
@@ -367,8 +367,8 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
             {/* Botão: + Curso */}
             <button
               type="button"
-              onClick={() => setModalCursoOpen(true)}
-              className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-emerald-500/60 hover:bg-slate-800"
+              onClick={() => setIsCourseModalOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:border-emerald-500/60 hover:bg-slate-800 cursor-pointer"
             >
               <PlusCircle className="h-4 w-4 text-emerald-400" />
               Curso
@@ -378,8 +378,9 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
           {/* Sub Navigation Tabs */}
           <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
             <button
+              type="button"
               onClick={() => setActiveSubTab('STUDENTS')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 activeSubTab === 'STUDENTS'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -388,8 +389,9 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
               Alunos ({students.length})
             </button>
             <button
+              type="button"
               onClick={() => setActiveSubTab('TEACHERS')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 activeSubTab === 'TEACHERS'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -398,8 +400,9 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
               Professores ({teachers.length})
             </button>
             <button
+              type="button"
               onClick={() => setActiveSubTab('GUARDIANS')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 activeSubTab === 'GUARDIANS'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -475,6 +478,7 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
               </select>
 
               <button
+                type="button"
                 onClick={() => {
                   setEnrollMode('NEW_STUDENT');
                   setIsEnrollModalOpen(true);
@@ -536,6 +540,7 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                   <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
                     <span className="text-[10px] text-slate-500 font-mono">ID: {student.id}</span>
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedStudentForEnroll(student);
                         setEnrollMode('EXISTING_STUDENT');
@@ -993,7 +998,6 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                   </div>
                 </div>
 
-                {/* Banner Informativo sobre as Mesmas Configurações */}
                 <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -1195,7 +1199,6 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                 </button>
 
                 <div className="flex items-center gap-2 ml-auto">
-                  {/* Botão de Matricular e Continuar com as Mesmas Configurações */}
                   <button
                     type="button"
                     onClick={() => submitEnrollment(true)}
@@ -1206,7 +1209,6 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                     <span>Salvar & Matricular Próximo (Mesmas Configurações)</span>
                   </button>
 
-                  {/* Botão de Confirmar e Fechar */}
                   <button
                     type="submit"
                     className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
@@ -1224,57 +1226,98 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
           </div>
         </div>
       )}
+
       {/* MODAL CADASTRAR PROFESSOR */}
       {isTeacherModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setIsTeacherModalOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setIsTeacherModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"
+            >
               <X className="w-5 h-5" />
             </button>
             <h2 className="text-base font-bold text-slate-100 mb-1 flex items-center gap-2">
               <UserPlus className="w-4 h-4 text-amber-400" /> Cadastrar Novo Professor
             </h2>
             <p className="text-xs text-slate-400 mb-4">Insira os dados do instrutor e modelo de remuneração.</p>
-            
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              onAddTeacher?.({
-                id: `prof-${Date.now()}`,
-                name: tName,
-                email: tEmail,
-                phone: tPhone,
-                instruments: tInstruments.split(',').map((s) => s.trim()).filter(Boolean),
-                contractModel: tModel,
-                hourlyRate: tModel === 'HOURLY' ? tRate : 0,
-                commissionPercentage: tModel === 'PERCENTAGE' ? tRate : 0,
-                fixedSalary: tModel === 'FIXED' ? tRate : 0,
-                paysOnStudentJustifiedAbsence: true,
-              });
-              setIsTeacherModalOpen(false);
-              setTName(''); setTEmail(''); setTPhone(''); setTInstruments('');
-            }} className="space-y-3 text-xs">
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onAddTeacher?.({
+                  id: `prof-${Date.now()}`,
+                  name: tName,
+                  email: tEmail,
+                  phone: tPhone,
+                  instruments: tInstruments.split(',').map((s) => s.trim()).filter(Boolean),
+                  contractModel: tModel,
+                  hourlyRate: tModel === 'HOURLY' ? tRate : 0,
+                  commissionPercentage: tModel === 'PERCENTAGE' ? tRate : 0,
+                  fixedSalary: tModel === 'FIXED' ? tRate : 0,
+                  paysOnStudentJustifiedAbsence: true,
+                });
+                setIsTeacherModalOpen(false);
+                setTName('');
+                setTEmail('');
+                setTPhone('');
+                setTInstruments('');
+              }}
+              className="space-y-3 text-xs"
+            >
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Nome Completo</label>
-                <input type="text" value={tName} onChange={(e) => setTName(e.target.value)} required placeholder="Ex: Lucas Silva" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="text"
+                  value={tName}
+                  onChange={(e) => setTName(e.target.value)}
+                  required
+                  placeholder="Ex: Lucas Silva"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Telefone / WhatsApp</label>
-                  <input type="text" value={tPhone} onChange={(e) => setTPhone(e.target.value)} placeholder="(62) 99999-9999" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                  <input
+                    type="text"
+                    value={tPhone}
+                    onChange={(e) => setTPhone(e.target.value)}
+                    placeholder="(62) 99999-9999"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  />
                 </div>
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Email</label>
-                  <input type="email" value={tEmail} onChange={(e) => setTEmail(e.target.value)} placeholder="prof@escola.com" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                  <input
+                    type="email"
+                    value={tEmail}
+                    onChange={(e) => setTEmail(e.target.value)}
+                    placeholder="prof@escola.com"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Instrumentos (separados por vírgula)</label>
-                <input type="text" value={tInstruments} onChange={(e) => setTInstruments(e.target.value)} required placeholder="Ex: Violão, Guitarra, Bateria" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="text"
+                  value={tInstruments}
+                  onChange={(e) => setTInstruments(e.target.value)}
+                  required
+                  placeholder="Ex: Violão, Guitarra, Bateria"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Modelo de Contrato</label>
-                  <select value={tModel} onChange={(e: any) => setTModel(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                  <select
+                    value={tModel}
+                    onChange={(e: any) => setTModel(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  >
                     <option value="HOURLY">Horista (Hora/Aula)</option>
                     <option value="PERCENTAGE">% da Mensalidade</option>
                     <option value="FIXED">Salário Fixo</option>
@@ -1284,12 +1327,29 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                   <label className="block text-slate-300 font-semibold mb-1">
                     {tModel === 'HOURLY' ? 'Valor Hora (R$)' : tModel === 'PERCENTAGE' ? '% Comissão' : 'Salário Fixo (R$)'}
                   </label>
-                  <input type="number" value={tRate} onChange={(e) => setTRate(Number(e.target.value))} required className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-bold" />
+                  <input
+                    type="number"
+                    value={tRate}
+                    onChange={(e) => setTRate(Number(e.target.value))}
+                    required
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-bold"
+                  />
                 </div>
               </div>
               <div className="pt-2 flex justify-end gap-2">
-                <button type="button" onClick={() => setIsTeacherModalOpen(false)} className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Cancelar</button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-amber-500 font-bold text-slate-950">Cadastrar Professor</button>
+                <button
+                  type="button"
+                  onClick={() => setIsTeacherModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-amber-500 font-bold text-slate-950 cursor-pointer"
+                >
+                  Cadastrar Professor
+                </button>
               </div>
             </form>
           </div>
@@ -1300,42 +1360,81 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
       {isRoomModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setIsRoomModalOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setIsRoomModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"
+            >
               <X className="w-5 h-5" />
             </button>
             <h2 className="text-base font-bold text-slate-100 mb-1 flex items-center gap-2">
               <DoorClosed className="w-4 h-4 text-blue-400" /> Cadastrar Sala Física
             </h2>
             <p className="text-xs text-slate-400 mb-4">Adicione uma sala à estrutura da escola.</p>
-            
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              onAddRoom?.({
-                id: `room-${Date.now()}`,
-                name: rName,
-                capacity: rCapacity,
-                description: rDescription,
-                availableInstruments: ['Geral'],
-                color: '#3b82f6',
-              });
-              setIsRoomModalOpen(false);
-              setRName(''); setRDescription('');
-            }} className="space-y-3 text-xs">
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onAddRoom?.({
+                  id: `room-${Date.now()}`,
+                  name: rName,
+                  capacity: rCapacity,
+                  description: rDescription,
+                  availableInstruments: ['Geral'],
+                  color: '#3b82f6',
+                });
+                setIsRoomModalOpen(false);
+                setRName('');
+                setRDescription('');
+              }}
+              className="space-y-3 text-xs"
+            >
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Nome da Sala</label>
-                <input type="text" value={rName} onChange={(e) => setRName(e.target.value)} required placeholder="Ex: Sala 04 - Bateria & Percussão" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="text"
+                  value={rName}
+                  onChange={(e) => setRName(e.target.value)}
+                  required
+                  placeholder="Ex: Sala 04 - Bateria & Percussão"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Capacidade de Alunos</label>
-                <input type="number" min={1} value={rCapacity} onChange={(e) => setRCapacity(Number(e.target.value))} required className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="number"
+                  min={1}
+                  value={rCapacity}
+                  onChange={(e) => setRCapacity(Number(e.target.value))}
+                  required
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Descrição / Equipamentos</label>
-                <input type="text" value={rDescription} onChange={(e) => setRDescription(e.target.value)} placeholder="Ex: Ar-condicionado, bateria eletrónica" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="text"
+                  value={rDescription}
+                  onChange={(e) => setRDescription(e.target.value)}
+                  placeholder="Ex: Ar-condicionado, bateria eletrônica"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div className="pt-2 flex justify-end gap-2">
-                <button type="button" onClick={() => setIsRoomModalOpen(false)} className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Cancelar</button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-blue-500 font-bold text-white">Salvar Sala</button>
+                <button
+                  type="button"
+                  onClick={() => setIsRoomModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-blue-500 font-bold text-white cursor-pointer"
+                >
+                  Salvar Sala
+                </button>
               </div>
             </form>
           </div>
@@ -1346,35 +1445,53 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
       {isCourseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setIsCourseModalOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setIsCourseModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"
+            >
               <X className="w-5 h-5" />
             </button>
             <h2 className="text-base font-bold text-slate-100 mb-1 flex items-center gap-2">
               <Music className="w-4 h-4 text-emerald-400" /> Cadastrar Curso / Modalidade
             </h2>
             <p className="text-xs text-slate-400 mb-4">Adicione um novo curso ao catálogo pedagógico.</p>
-            
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              onAddCourse?.({
-                id: `course-${Date.now()}`,
-                name: cName,
-                category: cCategory,
-                defaultDurationMinutes: cDuration,
-                monthlyFee: cMonthlyFee,
-                description: `Curso completo de ${cName}`,
-              });
-              setIsCourseModalOpen(false);
-              setCName('');
-            }} className="space-y-3 text-xs">
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onAddCourse?.({
+                  id: `course-${Date.now()}`,
+                  name: cName,
+                  category: cCategory,
+                  defaultDurationMinutes: cDuration,
+                  monthlyFee: cMonthlyFee,
+                  description: `Curso completo de ${cName}`,
+                });
+                setIsCourseModalOpen(false);
+                setCName('');
+              }}
+              className="space-y-3 text-xs"
+            >
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Nome do Curso</label>
-                <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} required placeholder="Ex: Teclado & Prática de Conjunto" className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                <input
+                  type="text"
+                  value={cName}
+                  onChange={(e) => setCName(e.target.value)}
+                  required
+                  placeholder="Ex: Teclado & Prática de Conjunto"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Categoria</label>
-                  <select value={cCategory} onChange={(e: any) => setCCategory(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                  <select
+                    value={cCategory}
+                    onChange={(e: any) => setCCategory(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  >
                     <option value="INSTRUMENT">Instrumento</option>
                     <option value="VOCAL">Vocal / Canto</option>
                     <option value="THEORY">Teoria Musical</option>
@@ -1383,16 +1500,39 @@ const [cMonthlyFee, setCMonthlyFee] = useState(350);
                 </div>
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Duração Padrão (min)</label>
-                  <input type="number" value={cDuration} onChange={(e) => setCDuration(Number(e.target.value))} required className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200" />
+                  <input
+                    type="number"
+                    value={cDuration}
+                    onChange={(e) => setCDuration(Number(e.target.value))}
+                    required
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Mensalidade Base Sugerida (R$)</label>
-                <input type="number" value={cMonthlyFee} onChange={(e) => setCMonthlyFee(Number(e.target.value))} required className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-bold" />
+                <input
+                  type="number"
+                  value={cMonthlyFee}
+                  onChange={(e) => setCMonthlyFee(Number(e.target.value))}
+                  required
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-bold"
+                />
               </div>
               <div className="pt-2 flex justify-end gap-2">
-                <button type="button" onClick={() => setIsCourseModalOpen(false)} className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Cancelar</button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-500 font-bold text-slate-950">Cadastrar Curso</button>
+                <button
+                  type="button"
+                  onClick={() => setIsCourseModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-emerald-500 font-bold text-slate-950 cursor-pointer"
+                >
+                  Cadastrar Curso
+                </button>
               </div>
             </form>
           </div>
