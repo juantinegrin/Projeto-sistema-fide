@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+/* === IDENTIDADE VISUAL PROJ. FIDE === */
+:root {
+  --fide-teal: #1b8c98;
+  --fide-teal-dark: #136c76;
+  --fide-teal-light: #2aa3b0;
+  --fide-gray: #7c7e80;
+  --fide-dark: #141515;
+}
+
+body {
+  background-color: #141515;
+  background-image:
+    linear-gradient(rgba(18, 20, 20, 0.88), rgba(18, 20, 20, 0.92)),
+    url('/brand/bg-dark.jpg');
+  background-size: cover;
+  background-attachment: fixed;
+  background-position: center;
+  color: #f1f5f9;
+}
+
+/* Textura cinza sutil para cards e painéis */
+.fide-card {
+  background-image:
+    linear-gradient(rgba(28, 30, 31, 0.92), rgba(24, 26, 27, 0.94)),
+    url('/brand/bg-gray.jpg');
+  background-size: cover;
+  border-color: rgba(124, 126, 128, 0.25);
+}
+
+/* Textura azul-petróleo para banners e botões principais */
+.fide-teal-surface {
+  background-image:
+    linear-gradient(rgba(27, 140, 152, 0.85), rgba(19, 108, 118, 0.9)),
+    url('/brand/bg-teal.jpg');
+  background-size: cover;
+  background-position: center;
+}

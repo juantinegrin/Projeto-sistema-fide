@@ -17,31 +17,25 @@ import {
   initialCashflow,
 } from './data/mockData.ts';
 import { ScheduleSlot, issueMakeupCredit } from './core/businessRules.ts';
-import { Student, LessonNote, Invoice, CashflowTransaction, AttendanceStatus } from './types/index.ts';
+import {
+  Student,
+  Teacher,
+  Room,
+  Course,
+  LessonNote,
+  Invoice,
+  CashflowTransaction,
+  AttendanceStatus,
+} from './types/index.ts';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('SCHEDULE');
   const [userRole, setUserRole] = useState<UserViewRole>('ADMIN');
 
   // Application Domain State
-  const [rooms, setRooms] = useState(initialRooms);
-const [courses, setCourses] = useState(initialCourses);
-const [teachers, setTeachers] = useState(initialTeachers);
-
-const handleAddTeacher = (newTeacher: Teacher) => {
-  setTeachers((prev) => [...prev, newTeacher]);
-  showToast(`Professor(a) ${newTeacher.name} cadastrado(a) com sucesso!`);
-};
-
-const handleAddRoom = (newRoom: Room) => {
-  setRooms((prev) => [...prev, newRoom]);
-  showToast(`Sala "${newRoom.name}" cadastrada com sucesso!`);
-};
-
-const handleAddCourse = (newCourse: Course) => {
-  setCourses((prev) => [...prev, newCourse]);
-  showToast(`Curso de "${newCourse.name}" adicionado com sucesso!`);
-};
+  const [rooms, setRooms] = useState<Room[]>(initialRooms);
+  const [courses, setCourses] = useState<Course[]>(initialCourses);
+  const [teachers, setTeachers] = useState<Teacher[]>(initialTeachers);
   const [students, setStudents] = useState<Student[]>(initialStudents);
   const [schedules, setSchedules] = useState<ScheduleSlot[]>(initialSchedules);
   const [lessonNotes, setLessonNotes] = useState<LessonNote[]>(initialLessonNotes);
@@ -49,13 +43,29 @@ const handleAddCourse = (newCourse: Course) => {
   const [cashflow, setCashflow] = useState<CashflowTransaction[]>(initialCashflow);
 
   // Selected student for student portal
-  const [activeStudentId, setActiveStudentId] = useState<string>(initialStudents[0].id || '');
+  const [activeStudentId, setActiveStudentId] = useState<string>(initialStudents[0]?.id || '');
   // Feedback toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Cadastros auxiliares (Professores, Salas e Cursos)
+  const handleAddTeacher = (newTeacher: Teacher) => {
+    setTeachers((prev) => [...prev, newTeacher]);
+    showToast(`Professor(a) ${newTeacher.name} cadastrado(a) com sucesso!`);
+  };
+
+  const handleAddRoom = (newRoom: Room) => {
+    setRooms((prev) => [...prev, newRoom]);
+    showToast(`Sala "${newRoom.name}" cadastrada com sucesso!`);
+  };
+
+  const handleAddCourse = (newCourse: Course) => {
+    setCourses((prev) => [...prev, newCourse]);
+    showToast(`Curso de "${newCourse.name}" adicionado com sucesso!`);
   };
 
   // 1. Adicionar novo slot na grade de horários
@@ -173,7 +183,7 @@ const handleAddCourse = (newCourse: Course) => {
       interestAmount: 0,
       totalAmount: enrollment.monthlyFee,
       status: 'PENDING',
-      pixCode: `00020126580014br.gov.bcb.pix0136matricula-${student?.id}@villa-lobos.edu.br5204000053039865406${enrollment.monthlyFee.toFixed(2)}5802BR5925VILLA LOBOS6009SAO PAULO62070503***6304ABCD`,
+      pixCode: `00020126580014br.gov.bcb.pix0136matricula-${student?.id}@projfide.com.br5204000053039865406${enrollment.monthlyFee.toFixed(2)}5802BR5925PROJ FIDE6009CERES62070503***6304ABCD`,
     };
 
     setInvoices((prev) => [newInvoice, ...prev]);
@@ -247,13 +257,13 @@ const handleAddCourse = (newCourse: Course) => {
       dayOfWeek: 3, // Quarta
       startTime: '14:00',
       endTime: '15:00',
-      teacherId: 'prof-mariana',
-      teacherName: 'Mariana Duarte',
-      roomId: 'room-1',
-      roomName: 'Sala 01 - Piano Steinway',
+      teacherId: teachers[0]?.id || 'prof-mariana',
+      teacherName: teachers[0]?.name || 'Professor',
+      roomId: rooms[0]?.id || 'room-1',
+      roomName: rooms[0]?.name || 'Sala 01',
       studentId: student.id,
       studentName: `${student.name} (Reposição)`,
-      courseName: 'Piano & Teclado (Aula Reposição)',
+      courseName: 'Aula de Reposição',
       modality: 'INDIVIDUAL',
       status: 'SCHEDULED',
     };
@@ -267,11 +277,11 @@ const handleAddCourse = (newCourse: Course) => {
   const totalAvailableCredits = students.reduce((sum, s) => sum + s.makeupCredits, 0);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="min-h-screen text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-amber-500 text-slate-950 px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs flex items-center gap-2.5 animate-in slide-in-from-bottom duration-200 border border-amber-400">
-          <span className="w-2 h-2 rounded-full bg-slate-950 animate-ping" />
+        <div className="fixed bottom-6 right-6 z-50 fide-teal-surface text-white px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs flex items-center gap-2.5 animate-in slide-in-from-bottom duration-200 border border-[#2aa3b0]/50">
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -301,19 +311,19 @@ const handleAddCourse = (newCourse: Course) => {
         )}
 
         {activeTab === 'PEOPLE' && (
-  <PeopleManagement
-    students={students}
-    teachers={teachers}
-    rooms={rooms}
-    courses={courses}
-    schedules={schedules}
-    onAddStudent={(newStudent) => setStudents((prev) => [...prev, newStudent])}
-    onEnrollStudent={handleEnrollStudent}
-    onAddTeacher={handleAddTeacher}
-    onAddRoom={handleAddRoom}
-    onAddCourse={handleAddCourse}
-  />
-)}
+          <PeopleManagement
+            students={students}
+            teachers={teachers}
+            rooms={rooms}
+            courses={courses}
+            schedules={schedules}
+            onAddStudent={(newStudent) => setStudents((prev) => [...prev, newStudent])}
+            onEnrollStudent={handleEnrollStudent}
+            onAddTeacher={handleAddTeacher}
+            onAddRoom={handleAddRoom}
+            onAddCourse={handleAddCourse}
+          />
+        )}
 
         {activeTab === 'PEDAGOGICAL' && (
           <PedagogicalJournal
@@ -335,31 +345,34 @@ const handleAddCourse = (newCourse: Course) => {
         )}
 
         {activeTab === 'STUDENT_PORTAL' && (
-  activeStudent ? (
-    <StudentPortal
-      student={activeStudent}
-      allStudents={students}
-      onSelectStudent={setActiveStudentId}
-      schedules={schedules}
-      lessonNotes={lessonNotes}
-      invoices={invoices}
-      rooms={rooms}
-      onRequestMakeup={handleRequestMakeup}
-      onPayInvoicePix={(invId) => handleMarkInvoiceAsPaid(invId, 'PIX')}
-    />
-  ) : (
-    <div className="p-8 text-center text-slate-400 bg-slate-900 rounded-2xl border border-slate-800">
-      Nenhum aluno cadastrado no momento. Cadastre seu primeiro aluno em &quot;Pessoas &amp; Matrículas&quot;.
-    </div>
-  )
-)}
+          activeStudent ? (
+            <StudentPortal
+              student={activeStudent}
+              allStudents={students}
+              onSelectStudent={setActiveStudentId}
+              schedules={schedules}
+              lessonNotes={lessonNotes}
+              invoices={invoices}
+              rooms={rooms}
+              onRequestMakeup={handleRequestMakeup}
+              onPayInvoicePix={(invId) => handleMarkInvoiceAsPaid(invId, 'PIX')}
+            />
+          ) : (
+            <div className="p-8 text-center text-slate-400 fide-card rounded-2xl border">
+              Nenhum aluno cadastrado no momento. Cadastre seu primeiro aluno em &quot;Pessoas &amp; Matrículas&quot;.
+            </div>
+          )
+        )}
 
         {activeTab === 'ARCHITECTURE' && <ArchitectureHub />}
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-4 text-center text-xs text-slate-500">
-        <p>Sonata ERP • Sistema Integrado de Gestão para Escolas de Música & Conservatórios (Padrão Emusys)</p>
+      <footer className="border-t border-[#7c7e80]/20 bg-[#141515]/80 py-4 text-center text-xs text-slate-400">
+        <p className="flex items-center justify-center gap-2">
+          <img src="/brand/el-star-teal.png" alt="" className="h-3.5 w-3.5 object-contain opacity-80" />
+          <span>Proj. Fide • Sistema Integrado de Gestão Escolar Musical</span>
+        </p>
       </footer>
     </div>
   );
