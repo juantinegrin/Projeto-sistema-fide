@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
   <img
     src="/brand/logo-fide.svg"
     alt="Proj. Fide"
-    className="h-16 w-auto object-contain brightness-0 invert transition group-hover:opacity-90"
+    className="h-19 w-auto object-contain brightness-0 invert transition group-hover:opacity-90"
   />
   <div className="hidden sm:block border-l border-[#7c7e80]/30 pl-3">
     <span className="inline-flex items-center rounded-full bg-[#1b8c98]/20 border border-[#1b8c98]/40 px-2 py-0.5 text-[10px] font-bold text-[#2aa3b0]">
