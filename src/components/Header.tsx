@@ -64,15 +64,29 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab('SCHEDULE')}
             className="flex items-center gap-3 text-left cursor-pointer group"
           >
-            <img
-              src="/brand/logo-fide.png"
-              alt="Logo Proj. Fide"
-              className="h-10 w-auto object-contain rounded-lg bg-black/40 p-1 border border-[#7c7e80]/25 transition group-hover:border-[#2aa3b0]/60"
-            />
+            {/* Logo Proj. Fide em elemento SVG (não depende de PNG) */}
+            <div className="h-10 w-10 rounded-xl fide-teal-surface border border-[#2aa3b0]/50 flex items-center justify-center shadow-md transition group-hover:scale-105">
+              <svg
+                viewBox="0 0 64 64"
+                className="h-6 w-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="32" cy="32" r="24" />
+                <ellipse cx="32" cy="32" rx="11" ry="24" />
+                <line x1="8" y1="32" x2="56" y2="32" />
+                <line x1="32" y1="8" x2="32" y2="56" />
+              </svg>
+            </div>
+
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-extrabold tracking-tight text-white">
-                  Proj. Fide
+                  Proj. <span className="italic font-serif font-bold text-[#2aa3b0]">Fide</span>
                 </span>
                 <span className="hidden sm:inline-flex items-center rounded-full bg-[#1b8c98]/20 border border-[#1b8c98]/40 px-2 py-0.5 text-[10px] font-bold text-[#2aa3b0]">
                   ESCOLA DE MÚSICA
