@@ -60,43 +60,24 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Linha superior: Logo Proj. Fide + Seletor de perfil */}
         <div className="flex items-center justify-between gap-4 py-3.5">
           <button
-            type="button"
-            onClick={() => setActiveTab('SCHEDULE')}
-            className="flex items-center gap-3 text-left cursor-pointer group"
-          >
-            {/* Logo Proj. Fide em elemento SVG (não depende de PNG) */}
-            <div className="h-10 w-10 rounded-xl fide-teal-surface border border-[#2aa3b0]/50 flex items-center justify-center shadow-md transition group-hover:scale-105">
-              <svg
-                viewBox="0 0 64 64"
-                className="h-6 w-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="32" cy="32" r="24" />
-                <ellipse cx="32" cy="32" rx="11" ry="24" />
-                <line x1="8" y1="32" x2="56" y2="32" />
-                <line x1="32" y1="8" x2="32" y2="56" />
-              </svg>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-extrabold tracking-tight text-white">
-                  Proj. <span className="italic font-serif font-bold text-[#2aa3b0]">Fide</span>
-                </span>
-                <span className="hidden sm:inline-flex items-center rounded-full bg-[#1b8c98]/20 border border-[#1b8c98]/40 px-2 py-0.5 text-[10px] font-bold text-[#2aa3b0]">
-                  ESCOLA DE MÚSICA
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Gestão Escolar Musical
-              </p>
-            </div>
-          </button>
+  type="button"
+  onClick={() => setActiveTab('SCHEDULE')}
+  className="flex items-center gap-3 text-left cursor-pointer group"
+>
+  <img
+    src="/brand/logo-fide.svg"
+    alt="Proj. Fide"
+    className="h-9 w-auto object-contain brightness-0 invert transition group-hover:opacity-90"
+  />
+  <div className="hidden sm:block border-l border-[#7c7e80]/30 pl-3">
+    <span className="inline-flex items-center rounded-full bg-[#1b8c98]/20 border border-[#1b8c98]/40 px-2 py-0.5 text-[10px] font-bold text-[#2aa3b0]">
+      ESCOLA DE MÚSICA
+    </span>
+    <p className="text-[11px] text-slate-400 mt-0.5">
+      Gestão Escolar Musical
+    </p>
+  </div>
+</button>
 
           {/* Alternador Coordenação / Portal Aluno */}
           <div className="flex items-center bg-[#1c1e1f] p-1 rounded-xl border border-[#7c7e80]/30 text-xs">
